@@ -1,0 +1,85 @@
+Objetivo:
+Diseñar la página web principal para Casa Mando Importaciones, una empresa especializada en la venta de aceites de motor, amortiguadores y piezas de suspensión, además de distribuidor oficial de MOBIS.
+
+🎨 Concepto general:
+
+Crear un sitio web moderno, empírico e innovador, que rompa con el diseño tradicional automotriz.
+Debe reflejar tecnología, movimiento, fluidez y dinamismo visual, con un enfoque muy fiel al color azul en distintas intensidades (azul oscuro, azul eléctrico, azul metálico y acentos claros).
+
+El diseño debe ser impactante y novedoso, generando una experiencia visual tecnológica, empresarial y atractiva que invite a comprar desde el primer momento.
+
+💡 Estilo visual y experiencia:
+
+Predominio del azul como identidad principal.
+
+Estilo corporativo, limpio y con microanimaciones suaves.
+
+Mucho dinamismo visual: transiciones, efectos hover, profundidad, elementos flotantes o movimiento en scroll.
+
+Sensación inmersiva y fluida; todo debe moverse con armonía y elegancia.
+
+Diseño diferente: no quiero la barra superior tradicional ni botones sociales fijos.
+El menú, redes y botones deben integrarse de forma creativa e inesperada, aprovechando animaciones o interacciones modernas.
+
+Utiliza efectos blur, glassmorphism, motion UI o parallax, pero de manera sobria y elegante.
+
+Que se sienta ligero, rápido y empírico, sin recargar el entorno visual.
+
+🧱 Estructura sugerida:
+
+Encabezado creativo (no tradicional):
+
+Logo de Casa Mando Importaciones y MOBIS integrados visualmente.
+
+Navegación dinámica o flotante con efecto moderno (expandible o animado).
+
+Sección principal (hero section):
+
+Imagen o video corto automotriz con profundidad y movimiento.
+
+Slogan potente y profesional (ej. “Rendimiento garantizado, tecnología que mueve tu motor”).
+
+Sección de marcas (dinámica y visual):
+
+Incluir los logos de Hyundai, Mando, XTeer y MOBIS dentro del cuerpo del sitio.
+
+Cada logo debe tener información dinámica y animada al interactuar (por ejemplo, descripción corta o animación al pasar el cursor).
+
+Utilizar de forma creativa y bien elaborada las imágenes suministradas de cada marca, adaptándolas al entorno con efectos visuales coherentes.
+
+Que se perciba unidad entre todas las marcas, respetando su identidad visual.
+
+Productos destacados:
+
+Aceites, amortiguadores, suspensión y componentes MOBIS.
+
+Tarjetas o contenedores con animaciones fluidas (hover, zoom, luz o rotación suave).
+
+Por qué elegirnos:
+
+Íconos modernos animados con texto breve.
+
+Sección de contacto y atención:
+
+Información de vendedores, líneas de atención, WhatsApp, correos y direcciones físicas.
+
+Diseño moderno, con integración visual de redes sociales y botones interactivos.
+
+Footer:
+
+Información corporativa completa, mapa embebido, enlaces SEO y redes sociales.
+
+⚙️ Pautas técnicas:
+
+Diseño responsive: perfecto en móvil, tablet y escritorio.
+
+SEO optimizado: estructura HTML semántica, títulos, descripciones, URLs y esquema similar a www.japonkoreabogota.com
+.
+
+Rendimiento: código limpio, imágenes comprimidas, carga rápida.
+
+Interactividad: animaciones CSS modernas y suaves, scroll dinámico.
+
+Accesibilidad: contraste correcto, tipografía clara y navegación fluida.
+
+Framework sugerido: React + Tailwind o HTML5 + CSS3 + JS (según motor de Replit).

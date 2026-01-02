@@ -1,0 +1,317 @@
+import { motion, AnimatePresence } from "framer-motion";
+import { useState, useEffect } from "react";
+import { X, MessageCircle, Search, Send, CheckCircle } from "lucide-react";
+import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
+import { CookieInfoModal } from "./cookie-consent-modal";
+
+const REPUESTOS = [
+  "Amortiguadores delanteros",
+  "Amortiguadores traseros", 
+  "Aceite de motor sintético",
+  "Aceite de motor semisintético",
+  "Filtro de aceite",
+  "Filtro de aire",
+  "Bujías",
+  "Pastillas de freno delanteras",
+  "Pastillas de freno traseras",
+  "Discos de freno",
+  "Rotulas",
+  "Terminales",
+  "Brazos de suspensión",
+  "Muelles",
+  "Kit de embrague",
+  "Bomba de agua",
+  "Correa de distribución",
+  "Batería",
+  "Líquido de frenos",
+  "Anticongelante"
+];
+
+export function QuotationBottomBar() {
+  const [isOpen, setIsOpen] = useState(false);
+  const [selectedRepuestos, setSelectedRepuestos] = useState<string[]>([]);
+  const [vin, setVin] = useState("");
+  const [phone, setPhone] = useState("");
+  const [searchTerm, setSearchTerm] = useState("");
+  const [isSending, setIsSending] = useState(false);
+  const [isSent, setIsSent] = useState(false);
+  const [isCookieModalOpen, setIsCookieModalOpen] = useState(false);
+
+  const filteredRepuestos = REPUESTOS.filter(repuesto =>
+    repuesto.toLowerCase().includes(searchTerm.toLowerCase())
+  );
+
+  const toggleRepuesto = (repuesto: string) => {
+    setSelectedRepuestos(prev => 
+      prev.includes(repuesto) 
+        ? prev.filter(r => r !== repuesto)
+        : [...prev, repuesto]
+    );
+  };
+
+  const generateWhatsAppMessage = () => {
+    const repuestosText = selectedRepuestos.length > 0 
+      ? `*REPUESTOS SOLICITADOS:*\n${selectedRepuestos.map(r => `• *${r}*`).join('\n')}`
+      : "*REPUESTOS:* No especificados";
+
+    const vinText = vin ? `*VIN:* ${vin}` : "*VIN:* No proporcionado";
+    const phoneText = phone ? `*CLIENTE:* ${phone}` : "*CLIENTE:* No proporcionado";
+    
+    const timestamp = new Date().toLocaleString('es-CO', {
+      timeZone: 'America/Bogota',
+      dateStyle: 'short',
+      timeStyle: 'short'
+    });
+
+    return `*NUEVA COTIZACIÓN CASA MANDO*\n*FECHA:* ${timestamp}\n\n${repuestosText}\n\n${vinText}\n${phoneText}\n\n_Cliente espera tu respuesta_`;
+  };
+
+  const sendToWhatsApp = () => {
+    setIsSending(true);
+    
+    const message = generateWhatsAppMessage();
+    const encodedMessage = encodeURIComponent(message);
+    
+    // NÚMERO CORREGIDO: 573104852837 - CASA MANDO
+    const whatsappNumber = "573104852837";
+    const whatsappUrl = `https://wa.me/${whatsappNumber}?text=${encodedMessage}`;
+    
+    window.open(whatsappUrl, '_blank');
+    
+    setTimeout(() => {
+      setIsSending(false);
+      setIsSent(true);
+      setTimeout(() => {
+        setSelectedRepuestos([]);
+        setVin("");
+        setPhone("");
+        setIsSent(false);
+        setIsOpen(false);
+      }, 3000);
+    }, 2000);
+  };
+
+  useEffect(() => {
+    const handleEsc = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') setIsOpen(false);
+    };
+    document.addEventListener('keydown', handleEsc);
+    return () => document.removeEventListener('keydown', handleEsc);
+  }, []);
+
+  return (
+    <>
+      <motion.div
+        initial={{ y: 100, opacity: 0 }}
+        animate={{ y: 0, opacity: 1 }}
+        transition={{ duration: 0.6, delay: 1 }}
+        className="fixed bottom-0 left-0 right-0 z-40"
+      >
+        <div className="bg-green-600 border-t border-green-700">
+          <div className="max-w-7xl mx-auto">
+            {/* BARRA MÁS COMPACTA: py-1.5 → py-1 (10% más compacta) */}
+            <div className="flex items-center justify-between px-4 py-1">
+              {/* GALETA EN IZQUIERDA - SIN RECUADRO - MÁS GRANDE */}
+              <button 
+                onClick={() => setIsCookieModalOpen(true)} 
+                className="text-white p-0.5 transition-all duration-300 hover:scale-110 flex-shrink-0" 
+                title="Política de Cookies"
+              >
+                <img 
+                  src="/images/galletamando.png" 
+                  alt="Política de Cookies" 
+                  className="w-10 h-10 object-contain"
+                />
+              </button>
+
+              {/* CONTENIDO CENTRADO - MÁS COMPACTO */}
+              <div className="flex items-center gap-1">
+                <MessageCircle className="w-3 h-3 text-white" />
+                <p className="text-xs font-semibold text-white">Cotización Express</p>
+                <Button
+                  onClick={() => setIsOpen(true)}
+                  className="bg-white text-green-600 hover:bg-gray-100 px-2 py-0.5 h-5 text-xs font-semibold gap-1"
+                >
+                  <MessageCircle className="w-2 h-2" />
+                  Cotizar
+                </Button>
+              </div>
+
+              {/* ESPACIO VACÍO PARA BALANCE */}
+              <div className="w-10 flex-shrink-0"></div>
+            </div>
+          </div>
+        </div>
+      </motion.div>
+
+      <AnimatePresence>
+        {isOpen && (
+          <>
+            <motion.div
+              initial={{ opacity: 0 }}
+              animate={{ opacity: 1 }}
+              exit={{ opacity: 0 }}
+              onClick={() => !isSending && !isSent && setIsOpen(false)}
+              className="fixed inset-0 bg-black/20 z-40"
+            />
+            
+            <motion.div
+              initial={{ opacity: 0, y: "100%"} }
+              animate={{ opacity: 1, y: 0 }}
+              exit={{ opacity: 0, y: "100%" }}
+              transition={{ type: "spring", damping: 30, stiffness: 300 }}
+              className="fixed bottom-0 left-0 right-0 z-50 bg-white border-t border-gray-200 max-h-[75vh] overflow-hidden"
+            >
+              {isSending && (
+                <div className="absolute inset-0 bg-white/90 z-10 flex items-center justify-center">
+                  <div className="text-center">
+                    <div className="w-12 h-12 border-4 border-green-500 border-t-transparent rounded-full mx-auto mb-4 animate-spin" />
+                    <p className="text-green-600 font-semibold">Abriendo WhatsApp...</p>
+                    <p className="text-gray-600 text-sm mt-2">Enviando a Casa Mando</p>
+                  </div>
+                </div>
+              )}
+
+              {isSent && (
+                <div className="absolute inset-0 bg-white/90 z-10 flex items-center justify-center">
+                  <div className="text-center">
+                    <CheckCircle className="w-16 h-16 text-green-500 mx-auto mb-4" />
+                    <p className="text-green-600 font-semibold text-lg">¡Listo para enviar!</p>
+                    <p className="text-gray-600 mt-2">Confirma el envío en WhatsApp</p>
+                  </div>
+                </div>
+              )}
+
+              <div className="sticky top-0 bg-white border-b border-gray-200 p-3">
+                <div className="flex items-center justify-between">
+                  <div className="flex items-center gap-2">
+                    <MessageCircle className="w-4 h-4 text-green-600" />
+                    <h2 className="text-sm font-medium text-gray-900">Cotización Express</h2>
+                  </div>
+                  <Button
+                    variant="ghost"
+                    size="sm"
+                    onClick={() => !isSending && !isSent && setIsOpen(false)}
+                    disabled={isSending}
+                    className="h-6 w-6 p-0 rounded"
+                  >
+                    <X className="w-3 h-3" />
+                  </Button>
+                </div>
+
+                <div className="mt-2 relative">
+                  <Search className="absolute left-2 top-1/2 transform -translate-y-1/2 w-3 h-3 text-gray-400" />
+                  <Input
+                    placeholder="Buscar repuestos..."
+                    value={searchTerm}
+                    onChange={(e) => setSearchTerm(e.target.value)}
+                    className="pl-7 bg-gray-50 border-gray-200 focus:border-green-500 text-xs h-7"
+                    disabled={isSending}
+                  />
+                </div>
+              </div>
+
+              <div className="p-3 overflow-y-auto max-h-[45vh]">
+                <div className="grid grid-cols-1 md:grid-cols-2 gap-1.5">
+                  {filteredRepuestos.map((repuesto) => (
+                    <button
+                      key={repuesto}
+                      onClick={() => !isSending && toggleRepuesto(repuesto)}
+                      disabled={isSending}
+                      className={`p-1.5 rounded border text-left text-xs transition-colors ${
+                        selectedRepuestos.includes(repuesto)
+                          ? 'border-green-500 bg-green-50 text-green-700'
+                          : 'border-gray-200 bg-white hover:border-gray-300'
+                      } ${isSending ? 'opacity-50 cursor-not-allowed' : ''}`}
+                    >
+                      <div className="flex items-center justify-between">
+                        <span className="text-xs truncate">{repuesto}</span>
+                        <div className={`w-3 h-3 rounded border flex items-center justify-center flex-shrink-0 ml-1 ${
+                          selectedRepuestos.includes(repuesto)
+                            ? 'bg-green-500 border-green-500'
+                            : 'bg-white border-gray-300'
+                        }`}>
+                          {selectedRepuestos.includes(repuesto) && (
+                            <div className="w-1 h-1 bg-white rounded-full" />
+                          )}
+                        </div>
+                      </div>
+                    </button>
+                  ))}
+                </div>
+
+                <div className="mt-3 space-y-2">
+                  <div>
+                    <label className="block text-xs text-gray-600 mb-1">VIN del Vehículo</label>
+                    <Input
+                      placeholder="Ej: 1HGCM82633A123456"
+                      value={vin}
+                      onChange={(e) => setVin(e.target.value)}
+                      className="bg-gray-50 border-gray-200 focus:border-green-500 text-xs h-7"
+                      disabled={isSending}
+                    />
+                  </div>
+
+                  <div>
+                    <label className="block text-xs text-gray-600 mb-1">Tu WhatsApp</label>
+                    <Input
+                      placeholder="+57 300 123 4567"
+                      value={phone}
+                      onChange={(e) => setPhone(e.target.value)}
+                      className="bg-gray-50 border-gray-200 focus:border-green-500 text-xs h-7"
+                      disabled={isSending}
+                    />
+                  </div>
+                </div>
+
+                {selectedRepuestos.length > 0 && (
+                  <div className="mt-4 bg-green-50 rounded-lg p-3 border border-green-200">
+                    <h4 className="text-xs font-semibold text-green-800 mb-2">Vista previa:</h4>
+                    <div className="text-xs text-green-700 bg-white p-2 rounded border border-green-300">
+                      {generateWhatsAppMessage().split('\n').map((line, i) => (
+                        <div key={i} className={line.includes('*') ? 'font-semibold' : ''}>
+                          {line.replace(/\*/g, '')}
+                        </div>
+                      ))}
+                    </div>
+                    <p className="text-xs text-green-600 mt-2">✅ Se enviará a Casa Mando (3112441952)</p>
+                  </div>
+                )}
+              </div>
+
+              <div className="sticky bottom-0 bg-white border-t border-gray-200 p-2">
+                <div className="flex items-center justify-between">
+                  <div className="text-xs text-gray-600">
+                    {selectedRepuestos.length > 0 ? 
+                      `${selectedRepuestos.length} repuestos seleccionados` : 
+                      'Selecciona al menos un repuesto'
+                    }
+                  </div>
+                  <Button
+                    onClick={sendToWhatsApp}
+                    disabled={selectedRepuestos.length === 0 || isSending}
+                    className="bg-green-600 hover:bg-green-700 text-white px-4 py-2 h-7 text-xs font-semibold gap-2 disabled:opacity-50"
+                  >
+                    {isSending ? (
+                      <>
+                        <div className="w-3 h-3 border-2 border-white border-t-transparent rounded-full animate-spin" />
+                        Abriendo...
+                      </>
+                    ) : (
+                      <>
+                        <Send className="w-3 h-3" />
+                        Enviar Cotización
+                      </>
+                    )}
+                  </Button>
+                </div>
+              </div>
+            </motion.div>
+          </>
+        )}
+      </AnimatePresence>
+      <CookieInfoModal open={isCookieModalOpen} onOpenChange={setIsCookieModalOpen}/>
+    </>
+  );
+}

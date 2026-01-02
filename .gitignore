@@ -1,0 +1,21 @@
+# Videos grandes
+*.mp4
+*.mov
+*.avi
+*.mkv
+
+# Node modules
+node_modules/
+
+# Environment variables
+.env
+.env.local
+
+# Build directories
+dist/
+build/
+.out/
+.next/
+
+# Sistema
+.DS_Store
